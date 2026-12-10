@@ -4,17 +4,18 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseNumber } from "@/lib/format";
 import { parseCalibration } from "@/lib/calibration";
+import { failTo } from "@/lib/flash";
 
 async function stationCtx(stationId: string) {
   const supabase = await createClient();
   const { data: station, error } = await supabase
     .from("stations").select("id, company_id").eq("id", stationId).single();
-  if (error || !station) throw new Error("Station introuvable");
+  if (error || !station) failTo("/stations", "Station introuvable ou accès refusé.");
   return { supabase, station };
 }
 
 function done(stationId: string, error: { message: string } | null) {
-  if (error) throw new Error(error.message);
+  if (error) failTo(`/stations/${stationId}`, error.message);
   revalidatePath(`/stations/${stationId}`);
 }
 
@@ -56,7 +57,7 @@ export async function saveShiftSlot(stationId: string, form: FormData) {
 export async function addPrice(stationId: string, form: FormData) {
   const { supabase, station } = await stationCtx(stationId);
   const price = parseNumber(form.get("price_per_liter"));
-  if (!price || price <= 0) throw new Error("Prix invalide");
+  if (!price || price <= 0) failTo(`/stations/${stationId}`, "Prix invalide.");
   const from = text(form, "effective_from");
   const { error } = await supabase.from("prices").insert({
     company_id: station.company_id,
@@ -84,9 +85,14 @@ export async function addTank(stationId: string, form: FormData) {
 export async function saveCalibration(stationId: string, form: FormData) {
   const { supabase } = await stationCtx(stationId);
   const tankId = text(form, "tank_id")!;
-  const rows = parseCalibration(String(form.get("calibration") ?? ""));
+  let rows: ReturnType<typeof parseCalibration> = [];
+  try {
+    rows = parseCalibration(String(form.get("calibration") ?? ""));
+  } catch (e) {
+    failTo(`/stations/${stationId}`, `Table de barrage : ${(e as Error).message}`);
+  }
   const del = await supabase.from("tank_calibrations").delete().eq("tank_id", tankId);
-  if (del.error) throw new Error(del.error.message);
+  if (del.error) failTo(`/stations/${stationId}`, del.error.message);
   const { error } = rows.length
     ? await supabase.from("tank_calibrations").insert(rows.map((r) => ({ ...r, tank_id: tankId })))
     : { error: null };

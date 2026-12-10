@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { failTo } from "@/lib/flash";
+import { ErrorBanner } from "@/components/ErrorBanner";
 import { createClient } from "@/lib/supabase/server";
 
 async function createCompany(form: FormData) {
@@ -8,11 +10,12 @@ async function createCompany(form: FormData) {
     p_name: String(form.get("name") ?? "").trim(),
     p_full_name: String(form.get("full_name") ?? "").trim() || null,
   });
-  if (error) throw new Error(error.message);
+  if (error) failTo("/demarrage", error.message);
   redirect("/stations/nouvelle");
 }
 
-export default async function DemarragePage() {
+export default async function DemarragePage(props: PageProps<"/demarrage">) {
+  const { erreur } = await props.searchParams;
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) redirect("/connexion");
@@ -23,6 +26,7 @@ export default async function DemarragePage() {
     <main className="min-h-dvh flex items-center justify-center p-4 bg-slate-50">
       <form action={createCompany} className="w-full max-w-sm bg-white rounded-2xl shadow p-6 space-y-4">
         <h1 className="text-xl font-bold">Bienvenue</h1>
+        <ErrorBanner message={erreur} />
         <p className="text-sm text-slate-600">
           Créez votre entreprise. Vous en serez le propriétaire et pourrez ensuite ajouter vos stations et votre équipe.
         </p>

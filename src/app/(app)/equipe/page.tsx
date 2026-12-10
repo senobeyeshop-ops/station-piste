@@ -3,17 +3,20 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ROLE_LABELS, type MemberRole } from "@/lib/format";
+import { failTo } from "@/lib/flash";
+import { ErrorBanner } from "@/components/ErrorBanner";
 
 const COMPANY_WIDE: MemberRole[] = ["owner", "accountant"];
 
 async function inviteMember(form: FormData) {
   "use server";
   const { supabase, company, isOwner } = await requireSession();
-  if (!isOwner) throw new Error("Réservé au propriétaire");
+  if (!isOwner) failTo("/equipe", "Réservé au propriétaire.");
 
   const email = String(form.get("email")).trim().toLowerCase();
   const role = String(form.get("role")) as MemberRole;
-  if (!(role in ROLE_LABELS)) throw new Error("Rôle invalide");
+  if (!(role in ROLE_LABELS)) failTo("/equipe", "Rôle invalide.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) failTo("/equipe", "Adresse e-mail invalide.");
   const stationId = COMPANY_WIDE.includes(role) ? null : String(form.get("station_id") || "") || null;
 
   // Invite (ou retrouve) l'utilisateur, puis crée son rôle avec les droits du propriétaire (RLS).
@@ -26,7 +29,7 @@ async function inviteMember(form: FormData) {
     const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
     userId = data.users.find((u) => u.email?.toLowerCase() === email)?.id;
   }
-  if (!userId) throw new Error(invite.error?.message ?? "Invitation impossible");
+  if (!userId) failTo("/equipe", invite.error?.message ?? "Invitation impossible.");
 
   const { error } = await supabase.from("memberships").insert({
     company_id: company.id,
@@ -36,22 +39,24 @@ async function inviteMember(form: FormData) {
     full_name: String(form.get("full_name") ?? "").trim() || null,
     phone: String(form.get("phone") ?? "").trim() || null,
   });
-  if (error) throw new Error(error.message);
+  if (error) failTo("/equipe", error.message.includes("memberships_company_id_user_id_station_id_key") ? "Cette personne a déjà ce rôle sur cette station." : error.message);
   revalidatePath("/equipe");
+  redirect("/equipe?ok=1");
 }
 
 async function removeMember(id: string) {
   "use server";
   const { supabase, userId } = await requireSession();
   const { data: m } = await supabase.from("memberships").select("user_id, role").eq("id", id).single();
-  if (m?.user_id === userId && m.role === "owner") throw new Error("Vous ne pouvez pas retirer votre propre rôle de propriétaire");
+  if (m?.user_id === userId && m.role === "owner") failTo("/equipe", "Vous ne pouvez pas retirer votre propre rôle de propriétaire.");
   const { error } = await supabase.from("memberships").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) failTo("/equipe", error.message);
   revalidatePath("/equipe");
 }
 
-export default async function EquipePage() {
-  const { supabase, isOwner, company } = await requireSession();
+export default async function EquipePage(props: PageProps<"/equipe">) {
+  const { erreur, ok } = await props.searchParams;
+  const { supabase, isOwner, company, userId } = await requireSession();
   if (!isOwner) redirect("/");
 
   const [{ data: members }, { data: stations }] = await Promise.all([
@@ -64,6 +69,8 @@ export default async function EquipePage() {
     <>
       <section className="card space-y-3">
         <h1 className="text-xl font-bold">Équipe</h1>
+        <ErrorBanner message={typeof erreur === "string" ? erreur : undefined} />
+        {ok && <p className="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">Invitation envoyée.</p>}
         <ul className="divide-y">
           {members?.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-2 py-2">
@@ -71,7 +78,9 @@ export default async function EquipePage() {
                 <p className="font-medium">{m.full_name ?? "Sans nom"} {m.phone && <span className="text-sm text-slate-500">· {m.phone}</span>}</p>
                 <p className="text-sm text-slate-500">{ROLE_LABELS[m.role as MemberRole]} · {stationName(m.station_id)}</p>
               </div>
-              <form action={removeMember.bind(null, m.id)}><button className="btn-secondary">Retirer</button></form>
+              {m.user_id === userId && m.role === "owner"
+                ? <span className="text-sm text-slate-500">vous</span>
+                : <form action={removeMember.bind(null, m.id)}><button className="btn-secondary">Retirer</button></form>}
             </li>
           ))}
         </ul>

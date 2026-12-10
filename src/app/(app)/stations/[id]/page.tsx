@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ErrorBanner } from "@/components/ErrorBanner";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { formatFcfa, formatLitres } from "@/lib/format";
@@ -11,6 +12,7 @@ type Product = { id: string; name: string; color: string | null };
 
 export default async function StationPage(props: PageProps<"/stations/[id]">) {
   const { id } = await props.params;
+  const { erreur } = await props.searchParams;
   const { supabase, now } = await requireSession();
 
   const { data: station } = await supabase
@@ -46,6 +48,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
   return (
     <>
       <Link href="/stations" className="text-sm text-blue-700">← Stations</Link>
+      <ErrorBanner message={erreur} />
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{station.name}</h1>
         <div className="flex gap-2">

@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/session";
+import { failTo } from "@/lib/flash";
+import { ErrorBanner } from "@/components/ErrorBanner";
 import { SubmitButton } from "@/components/SubmitButton";
 
 async function addProduct(form: FormData) {
@@ -12,7 +14,7 @@ async function addProduct(form: FormData) {
     code: String(form.get("code") ?? "").trim() || null,
     color: String(form.get("color") ?? "") || null,
   });
-  if (error) throw new Error(error.message);
+  if (error) failTo("/produits", error.message.includes("products_company_id_name_key") ? "Ce produit existe déjà." : error.message);
   revalidatePath("/produits");
 }
 
@@ -20,11 +22,12 @@ async function toggleProduct(id: string, active: boolean) {
   "use server";
   const { supabase } = await requireSession();
   const { error } = await supabase.from("products").update({ is_active: active }).eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) failTo("/produits", error.message.includes("products_company_id_name_key") ? "Ce produit existe déjà." : error.message);
   revalidatePath("/produits");
 }
 
-export default async function ProduitsPage() {
+export default async function ProduitsPage(props: PageProps<"/produits">) {
+  const { erreur } = await props.searchParams;
   const { supabase, isOwner, company } = await requireSession();
   if (!isOwner) redirect("/");
   const { data: products } = await supabase.from("products").select("*").eq("company_id", company.id).order("name");
@@ -32,6 +35,7 @@ export default async function ProduitsPage() {
   return (
     <section className="card space-y-3">
       <h1 className="text-xl font-bold">Produits</h1>
+      <ErrorBanner message={erreur} />
       <ul className="divide-y">
         {products?.map((p) => (
           <li key={p.id} className="flex items-center justify-between py-2">
