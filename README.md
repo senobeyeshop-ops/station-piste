@@ -30,3 +30,10 @@ Spécification : voir le document « Spécification MVP — SaaS de gestion de s
 ## Stack
 
 Next.js 16 (App Router, Server Actions), Tailwind 4, Supabase (Postgres, Auth, RLS). Prévu en PWA ; le mode hors ligne arrive au lot 5.
+
+## Mise en ligne (Netlify)
+
+1. Netlify : relier le dépôt GitHub au site (Build & deploy > Link repository), branche `main`. Variables déjà attendues : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, et `SUPABASE_SECRET_KEY` (secrète) pour les invitations.
+2. Supabase > Authentication > URL Configuration : Site URL = l'adresse Netlify.
+3. Supabase > Authentication > Email Templates > Invite user : lien
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mot-de-passe`

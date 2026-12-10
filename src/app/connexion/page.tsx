@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { authenticate } from "./actions";
 
 type State = { error?: string; info?: string } | undefined;
 
 export default function ConnexionPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
+  const linkError = useSearchParams().get("erreur") === "lien";
   const [state, action, pending] = useActionState<State, FormData>(authenticate, undefined);
 
   return (
@@ -21,6 +23,7 @@ export default function ConnexionPage() {
           <input name="email" type="email" required placeholder="Adresse e-mail" className="input" autoComplete="email" />
           <input name="password" type="password" required minLength={8} placeholder="Mot de passe" className="input"
             autoComplete={mode === "in" ? "current-password" : "new-password"} />
+          {linkError && !state && <p className="text-sm text-red-600">Lien expiré ou invalide. Demandez une nouvelle invitation.</p>}
           {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
           {state?.info && <p className="text-sm text-emerald-700">{state.info}</p>}
           <button disabled={pending} className="btn-primary w-full">
