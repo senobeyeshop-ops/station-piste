@@ -5,6 +5,7 @@ import {
   PAYMENT_LABELS, SHIFT_STATUS_LABELS, formatFcfa, formatLitres, type PaymentMethod, type ShiftStatus,
 } from "@/lib/format";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { OfflineForm } from "@/components/offline/OfflineForm";
 import {
   addPayment, closeShift, deletePayment, reopenShift, saveDecision, saveReading, validateShift,
 } from "./actions";
@@ -90,7 +91,8 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
         {sorted.map((r) => {
           const label = nozzleLabel(r);
           return (
-            <form key={r.id} action={saveReading.bind(null, shiftId, r.id)} className="rounded-lg border p-3 space-y-2">
+            <OfflineForm key={r.id} action={saveReading.bind(null, shiftId, r.id)} kind="reading" shiftId={shiftId} readingId={r.id}
+              label={`Index ${label.name}`} className="rounded-lg border p-3 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">{label.name} <span className="text-slate-500">({label.product}, {formatFcfa(r.price_per_liter)}/L)</span></span>
                 {r.end_index !== null && <span>{formatLitres(Number(r.liters_sold))} · {formatFcfa(Number(r.amount_expected))}</span>}
@@ -115,7 +117,7 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
                   placeholder="Motif si vous corrigez l'index de début" />
               )}
               {!canEdit && r.start_corrected_reason && <p className="text-xs text-amber-700">Index de début corrigé : {r.start_corrected_reason}</p>}
-            </form>
+            </OfflineForm>
           );
         })}
       </section>
@@ -136,7 +138,8 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
           ))}
         </ul>
         {canEdit && (
-          <form action={addPayment.bind(null, shiftId)} className="grid grid-cols-2 gap-2 border-t pt-3 sm:grid-cols-5">
+          <OfflineForm action={addPayment.bind(null, shiftId)} kind="payment" shiftId={shiftId} label="Versement"
+            className="grid grid-cols-2 gap-2 border-t pt-3 sm:grid-cols-5">
             <label><span className="label">Pistard</span>
               <select name="attendant_id" required className="input">{attendants?.map((a) => <option key={a.id} value={a.id}>{a.full_name}</option>)}</select></label>
             <label><span className="label">Moyen</span>
@@ -147,7 +150,7 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
               <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="is_partial" /> dépôt en cours de shift</label>
               <SubmitButton className="btn-secondary">+ Versement</SubmitButton>
             </div>
-          </form>
+          </OfflineForm>
         )}
       </section>
 

@@ -19,7 +19,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
 
   const [{ data: canManage }, products, slots, prices, tanks, pumps, nozzles] = await Promise.all([
     supabase.rpc("can_manage_station_rpc", { p_station_id: id }),
-    supabase.from("products").select("id, name, color").eq("is_active", true).order("name"),
+    supabase.from("products").select("id, name, color").eq("company_id", station.company_id).eq("is_active", true).order("name"),
     supabase.from("shift_slots").select("*").eq("station_id", id).order("position"),
     supabase.from("prices").select("product_id, price_per_liter, effective_from").eq("station_id", id)
       .order("effective_from", { ascending: false }),

@@ -22,7 +22,7 @@ function Tile({ label, value, sub, tone }: { label: string; value: string; sub?:
 
 export default async function DashboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
-  const { supabase, now, isOwner } = await requireSession();
+  const { supabase, now, isOwner, company } = await requireSession();
   const today = todayDakar(now);
   const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
   const stationId = typeof sp.station === "string" && sp.station ? sp.station : null;
@@ -31,11 +31,11 @@ export default async function DashboardPage(props: PageProps<"/">) {
   const since7 = new Date(now - 7 * 864e5).toISOString();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const scope = (q: any) => (stationId ? q.eq("station_id", stationId) : q);
+  const scope = (q: any) => (stationId ? q.eq("station_id", stationId) : q).eq("company_id", company.id);
 
   const [stations, products, sales, variances, tanks, dipVariances, pending, openShifts] = await Promise.all([
-    supabase.from("stations").select("id, name, tank_variance_alert").eq("is_active", true).order("name"),
-    supabase.from("products").select("id, name, color"),
+    supabase.from("stations").select("id, name, tank_variance_alert").eq("company_id", company.id).eq("is_active", true).order("name"),
+    supabase.from("products").select("id, name, color").eq("company_id", company.id),
     scope(supabase.from("daily_sales").select("station_id, business_date, product_id, liters, amount").gte("business_date", from).lte("business_date", date)),
     scope(supabase.from("attendant_variances").select("attendant_id, full_name, station_id, variance, charged_amount, business_date").gte("business_date", from30).lte("business_date", date)),
     scope(supabase.from("tank_status").select("*")),

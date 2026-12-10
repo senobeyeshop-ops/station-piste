@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/format";
 
@@ -11,7 +12,15 @@ export type Membership = {
   companies: { id: string; name: string } | null;
 };
 
-/** Utilisateur connecté + ses rôles. Redirige vers la connexion ou le démarrage si besoin. */
+export const COMPANY_COOKIE = "entreprise";
+
+/** Ordre d'importance des rôles, pour afficher le rôle principal. */
+const ROLE_RANK: MemberRole[] = ["owner", "manager", "accountant", "supervisor", "attendant"];
+
+/**
+ * Utilisateur connecté, ses rôles et l'entreprise active (choisie par cookie
+ * quand il appartient à plusieurs entreprises). Redirige si besoin.
+ */
 export async function requireSession() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -26,7 +35,12 @@ export async function requireSession() {
 
   if (!memberships || memberships.length === 0) redirect("/demarrage");
 
-  const company = memberships[0].companies!;
-  const isOwner = memberships.some((m) => m.company_id === company.id && m.role === "owner");
-  return { supabase, userId, memberships, company, isOwner, now: Date.now() };
+  const companies = [...new Map(memberships.map((m) => [m.company_id, m.companies!])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const wanted = (await cookies()).get(COMPANY_COOKIE)?.value;
+  const company = companies.find((c) => c.id === wanted) ?? companies[0];
+  const mine = memberships.filter((m) => m.company_id === company.id);
+  const role = [...mine].sort((a, b) => ROLE_RANK.indexOf(a.role) - ROLE_RANK.indexOf(b.role))[0].role;
+  const isOwner = mine.some((m) => m.role === "owner");
+  return { supabase, userId, memberships: mine, companies, company, role, isOwner, now: Date.now() };
 }

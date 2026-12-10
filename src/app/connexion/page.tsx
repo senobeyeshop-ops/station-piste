@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { authenticate } from "./actions";
@@ -30,9 +31,12 @@ export default function ConnexionPage() {
             {mode === "in" ? "Se connecter" : "Créer mon compte"}
           </button>
         </form>
-        <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="text-sm text-blue-700 underline">
-          {mode === "in" ? "Pas encore de compte ? Créer un compte" : "Déjà un compte ? Se connecter"}
-        </button>
+        <div className="flex flex-col gap-2 text-sm">
+          {mode === "in" && <Link href="/mot-de-passe-oublie" className="text-blue-700 underline">Mot de passe oublié ?</Link>}
+          <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="text-left text-blue-700 underline">
+            {mode === "in" ? "Pas encore de compte ? Créer un compte" : "Déjà un compte ? Se connecter"}
+          </button>
+        </div>
       </div>
     </main>
   );
