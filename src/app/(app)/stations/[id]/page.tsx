@@ -47,7 +47,10 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
       <Link href="/" className="text-sm text-blue-700">← Stations</Link>
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{station.name}</h1>
-        <Link href={`/stations/${id}/shifts`} className="btn-primary">Shifts et caisse →</Link>
+        <div className="flex gap-2">
+          <Link href={`/stations/${id}/shifts`} className="btn-primary">Shifts et caisse</Link>
+          <Link href={`/stations/${id}/cuves`} className="btn-secondary">Cuves</Link>
+        </div>
       </div>
 
       {/* Informations */}
