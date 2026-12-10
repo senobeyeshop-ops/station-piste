@@ -63,6 +63,8 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
   const sorted = [...(readings ?? [])].sort((a, b) => nozzleLabel(a).name.localeCompare(nozzleLabel(b).name));
   const attendantName = (id: string | null) => attendants?.find((a) => a.id === id)?.full_name ?? "—";
 
+  // Tant qu'un index de fin manque, l'écart n'a pas de sens (attendu incomplet).
+  const incomplete = (readings ?? []).some((r) => r.end_index === null);
   const totals = (summary ?? []).reduce(
     (t, s) => ({ expected: t.expected + Number(s.amount_expected), paid: t.paid + Number(s.paid_total), liters: t.liters + Number(s.liters_sold) }),
     { expected: 0, paid: 0, liters: 0 },
@@ -81,7 +83,8 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
       <section className="grid grid-cols-3 gap-2 text-center">
         <div className="card"><p className="text-xs text-slate-500">Litres vendus</p><p className="font-bold">{formatLitres(totals.liters)}</p></div>
         <div className="card"><p className="text-xs text-slate-500">Attendu</p><p className="font-bold">{formatFcfa(totals.expected)}</p></div>
-        <div className="card"><p className="text-xs text-slate-500">Écart</p><VarianceBadge value={totals.paid - totals.expected} /></div>
+        <div className="card"><p className="text-xs text-slate-500">Écart</p>
+          {incomplete ? <span className="text-slate-600">Versé {formatFcfa(totals.paid)}</span> : <VarianceBadge value={totals.paid - totals.expected} />}</div>
       </section>
 
       {/* Index */}
@@ -163,7 +166,8 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
             const d = decisions?.find((x) => x.attendant_id === s.attendant_id);
             return (
               <div key={s.attendant_id} className="rounded-lg border p-3 text-sm space-y-1">
-                <div className="flex justify-between"><b>{s.full_name}</b><VarianceBadge value={s.variance} /></div>
+                <div className="flex justify-between"><b>{s.full_name}</b>
+                  {incomplete ? <span className="text-slate-600">Index de fin à saisir</span> : <VarianceBadge value={s.variance} />}</div>
                 <p>{formatLitres(Number(s.liters_sold))} · attendu {formatFcfa(Number(s.amount_expected))} · versé {formatFcfa(Number(s.paid_total))}</p>
                 <p className="text-slate-500">
                   Espèces {formatFcfa(Number(s.paid_cash))} · Wave {formatFcfa(Number(s.paid_wave))} · OM {formatFcfa(Number(s.paid_orange_money))} · Carte {formatFcfa(Number(s.paid_card))}
