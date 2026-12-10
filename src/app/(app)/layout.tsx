@@ -19,7 +19,8 @@ async function Header() {
         </form>
       </div>
       <nav className="mx-auto max-w-4xl px-4 pb-2 flex gap-4 text-sm">
-        <Link href="/">Stations</Link>
+        <Link href="/">Tableau de bord</Link>
+        <Link href="/stations">Stations</Link>
         {isOwner && <Link href="/produits">Produits</Link>}
         {isOwner && <Link href="/equipe">Équipe</Link>}
       </nav>

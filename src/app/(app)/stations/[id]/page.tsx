@@ -44,7 +44,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
 
   return (
     <>
-      <Link href="/" className="text-sm text-blue-700">← Stations</Link>
+      <Link href="/stations" className="text-sm text-blue-700">← Stations</Link>
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{station.name}</h1>
         <div className="flex gap-2">
