@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Station Piste
 
-## Getting Started
+SaaS de gestion de station-service pour le gérant de piste et le chef de piste : rôles, stations, paramétrage de la piste, puis (lots suivants) shifts, relèves d'index, caisse multi-paiements (espèces, Wave, Orange Money, carte), cuves et livraisons. Montants en FCFA.
 
-First, run the development server:
+Spécification : voir le document « Spécification MVP — SaaS de gestion de station-service » du projet.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Lot 1 (ce dépôt)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Connexion par e-mail et mot de passe (Supabase Auth), création de l'entreprise au premier accès.
+- Multi-entreprises : chaque client ne voit que ses données (sécurité par ligne Postgres).
+- Rôles : Propriétaire, Gérant de piste, Chef de piste, Pistard, Comptable ; rôle sur toute l'entreprise ou sur une station.
+- Stations (réseau ou marque libre), shifts paramétrables (2 × 12 h par défaut).
+- Produits, prix au litre historisés (jamais modifiés, une ligne datée par changement, prix futurs possibles).
+- Cuves avec table de barrage (collage depuis Excel, interpolation cm → litres), pompes, pistolets reliés à une cuve, index initial.
+- Invitation de l'équipe par e-mail.
+- Journal des modifications (prix, cuves, pistolets, stations, membres).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Démarrer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Créer un projet sur [supabase.com](https://supabase.com) (région la plus proche : Europe).
+2. Appliquer les migrations de `supabase/migrations/` dans l'ordre (SQL Editor, ou `supabase db push` avec la CLI).
+3. Copier `.env.example` en `.env.local` et remplir les clés (Paramètres > API).
+4. `npm install` puis `npm run dev`, et ouvrir http://localhost:3000.
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+- `npm test` : tests unitaires (formats FCFA, table de barrage).
+- `DATABASE_URL=postgresql:///base_jetable npm run test:db` : applique les migrations sur une base Postgres **jetable** (le schéma public est supprimé) et vérifie la sécurité par ligne (isolation entre entreprises, droits du chef de piste, historique des prix, interpolation).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router, Server Actions), Tailwind 4, Supabase (Postgres, Auth, RLS). Prévu en PWA ; le mode hors ligne arrive au lot 5.
