@@ -7,4 +7,4 @@ DB="${DATABASE_URL:?DATABASE_URL requis}"
 psql "$DB" -q -v ON_ERROR_STOP=1 -c 'drop schema if exists public cascade; drop schema if exists private cascade; create schema public;'
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$DIR/tests/auth_stub.sql"
 for f in "$DIR"/migrations/*.sql; do psql "$DB" -q -v ON_ERROR_STOP=1 -f "$f"; done
-psql "$DB" -q -v ON_ERROR_STOP=1 -f "$DIR/tests/rls_test.sql"
+for t in rls_test shifts_test; do psql "$DB" -q -v ON_ERROR_STOP=1 -f "$DIR/tests/$t.sql"; done
