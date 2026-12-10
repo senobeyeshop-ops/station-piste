@@ -25,7 +25,7 @@ export default async function CuvesPage(props: PageProps<"/stations/[id]/cuves">
 
   const [{ data: status }, { data: products }, { data: dips }, { data: variances }, { data: deliveries }] = await Promise.all([
     supabase.from("tank_status").select("*").eq("station_id", id).order("name"),
-    supabase.from("products").select("id, name, color"),
+    supabase.from("products").select("id, name, color").eq("company_id", station.company_id),
     supabase.from("tank_dips").select("id, tank_id, measured_at, height_cm, volume_l, water_cm, note").eq("station_id", id)
       .order("measured_at", { ascending: false }).limit(40),
     supabase.from("tank_dip_variances").select("*").eq("station_id", id).order("measured_at", { ascending: false }).limit(40),

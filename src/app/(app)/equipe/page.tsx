@@ -56,7 +56,7 @@ export default async function EquipePage() {
 
   const [{ data: members }, { data: stations }] = await Promise.all([
     supabase.from("memberships").select("id, role, full_name, phone, station_id, user_id").eq("company_id", company.id).order("role"),
-    supabase.from("stations").select("id, name").order("name"),
+    supabase.from("stations").select("id, name").eq("company_id", company.id).order("name"),
   ]);
   const stationName = (id: string | null) => (id ? stations?.find((s) => s.id === id)?.name ?? "?" : "Toutes les stations");
 

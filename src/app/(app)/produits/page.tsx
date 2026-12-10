@@ -24,9 +24,9 @@ async function toggleProduct(id: string, active: boolean) {
 }
 
 export default async function ProduitsPage() {
-  const { supabase, isOwner } = await requireSession();
+  const { supabase, isOwner, company } = await requireSession();
   if (!isOwner) redirect("/");
-  const { data: products } = await supabase.from("products").select("*").order("name");
+  const { data: products } = await supabase.from("products").select("*").eq("company_id", company.id).order("name");
 
   return (
     <section className="card space-y-3">

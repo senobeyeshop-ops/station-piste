@@ -14,9 +14,14 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/";
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
 
+  const code = searchParams.get("code");
+  const supabase = await createClient();
   if (tokenHash && type) {
-    const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
+  } else if (code) {
+    // Modèle d'e-mail par défaut de Supabase (flux PKCE).
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
   }
   return NextResponse.redirect(new URL("/connexion?erreur=lien", request.url));

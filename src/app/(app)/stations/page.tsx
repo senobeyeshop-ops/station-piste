@@ -2,10 +2,11 @@ import Link from "next/link";
 import { requireSession } from "@/lib/session";
 
 export default async function StationsListPage() {
-  const { supabase, isOwner } = await requireSession();
+  const { supabase, isOwner, company } = await requireSession();
   const { data: stations } = await supabase
     .from("stations")
     .select("id, name, brand, city, is_active, tanks(count), pumps(count)")
+    .eq("company_id", company.id)
     .order("name");
 
   return (
