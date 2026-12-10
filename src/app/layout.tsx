@@ -5,7 +5,6 @@ import { ServiceWorker } from "@/components/offline/ServiceWorker";
 export const metadata: Metadata = {
   title: "Station Piste",
   description: "Gestion de station-service : piste, caisse, cuves",
-  manifest: "/manifest.webmanifest",
   icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Station Piste", statusBarStyle: "default" },
 };
