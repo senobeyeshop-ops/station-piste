@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { formatFcfa, formatLitres } from "@/lib/format";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   addNozzle, addPrice, addPump, addTank, saveCalibration, saveShiftSlot, updateStation,
 } from "./actions";
@@ -63,7 +64,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
           <label><span className="label">Adresse</span><input name="address" defaultValue={station.address ?? ""} className="input" disabled={!manage} /></label>
           <label><span className="label">Seuil d&apos;alerte écart cuve (%)</span>
             <input name="tank_variance_alert" defaultValue={String(station.tank_variance_alert)} inputMode="decimal" className="input" disabled={!manage} /></label>
-          {manage && <div className="flex items-end"><button className="btn-primary">Enregistrer</button></div>}
+          {manage && <div className="flex items-end"><SubmitButton className="btn-primary">Enregistrer</SubmitButton></div>}
         </form>
       </section>
 
@@ -80,7 +81,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
                 <label><span className="label">Début</span><input type="time" name="start_time" defaultValue={s.start_time.slice(0, 5)} className="input" disabled={!manage} /></label>
                 <label><span className="label">Fin</span><input type="time" name="end_time" defaultValue={s.end_time.slice(0, 5)} className="input" disabled={!manage} /></label>
                 <label className="flex items-center gap-1 pb-3 text-sm"><input type="checkbox" name="is_active" defaultChecked={s.is_active} disabled={!manage} /> actif</label>
-                {manage && <button className="btn-secondary mb-0.5">OK</button>}
+                {manage && <SubmitButton className="btn-secondary mb-0.5">OK</SubmitButton>}
               </form>
             </li>
           ))}
@@ -91,7 +92,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
             <label className="w-32"><span className="label">Nouveau shift</span><input name="name" required className="input" placeholder="Soir" /></label>
             <label><span className="label">Début</span><input type="time" name="start_time" required className="input" /></label>
             <label><span className="label">Fin</span><input type="time" name="end_time" required className="input" /></label>
-            <button className="btn-secondary mb-0.5">+ Ajouter</button>
+            <SubmitButton className="btn-secondary mb-0.5">+ Ajouter</SubmitButton>
           </form>
         )}
         <p className="text-xs text-slate-500">Pour passer en 3 × 8 h, modifiez les horaires des deux shifts et ajoutez-en un troisième.</p>
@@ -126,7 +127,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
               <select name="product_id" required className="input">{productList.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <label className="w-32"><span className="label">Prix (FCFA/L)</span><input name="price_per_liter" required inputMode="numeric" className="input" /></label>
             <label><span className="label">À partir de (vide = maintenant)</span><input type="datetime-local" name="effective_from" className="input" /></label>
-            <button className="btn-secondary mb-0.5">Nouveau prix</button>
+            <SubmitButton className="btn-secondary mb-0.5">Nouveau prix</SubmitButton>
           </form>
         )}
         <p className="text-xs text-slate-500">Les prix ne sont jamais modifiés : chaque changement crée une nouvelle ligne datée, ce qui garde l&apos;historique pour les calculs.</p>
@@ -152,7 +153,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
                         defaultValue={cal.map((c) => `${c.height_cm};${c.volume_l}`).join("\n")}
                         placeholder={"0;0\n10;350\n20;1020\n…"} />
                       <p className="text-xs text-slate-500">Une ligne par point : hauteur en cm ; volume en litres. Vous pouvez coller deux colonnes depuis Excel.</p>
-                      <button className="btn-secondary">Enregistrer la table</button>
+                      <SubmitButton className="btn-secondary">Enregistrer la table</SubmitButton>
                     </form>
                   </details>
                 )}
@@ -167,7 +168,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
               <select name="product_id" required className="input">{productList.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <label className="w-32"><span className="label">Capacité (L)</span><input name="capacity_l" required inputMode="decimal" className="input" /></label>
             <label className="w-32"><span className="label">Alerte sous (L)</span><input name="low_stock_l" inputMode="decimal" className="input" /></label>
-            <button className="btn-secondary mb-0.5">+ Cuve</button>
+            <SubmitButton className="btn-secondary mb-0.5">+ Cuve</SubmitButton>
           </form>
         )}
       </section>
@@ -195,7 +196,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
                 <label><span className="label">Cuve</span>
                   <select name="tank_id" required className="input">{tankList.map((t) => <option key={t.id} value={t.id}>{t.name} ({productName(t.product_id)})</option>)}</select></label>
                 <label className="w-40"><span className="label">Index actuel</span><input name="initial_index" required inputMode="decimal" className="input" /></label>
-                <button className="btn-secondary mb-0.5">+ Pistolet</button>
+                <SubmitButton className="btn-secondary mb-0.5">+ Pistolet</SubmitButton>
               </form>
             )}
           </div>
@@ -204,7 +205,7 @@ export default async function StationPage(props: PageProps<"/stations/[id]">) {
         {manage && (
           <form action={bind(addPump)} className="flex items-end gap-2 border-t pt-3">
             <label className="w-40"><span className="label">Nouvelle pompe</span><input name="name" required className="input" placeholder="Pompe 1" /></label>
-            <button className="btn-secondary mb-0.5">+ Pompe</button>
+            <SubmitButton className="btn-secondary mb-0.5">+ Pompe</SubmitButton>
           </form>
         )}
       </section>

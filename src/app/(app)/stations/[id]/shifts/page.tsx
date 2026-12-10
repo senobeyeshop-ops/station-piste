@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SHIFT_STATUS_LABELS, todayDakar, type ShiftStatus } from "@/lib/format";
 import { failTo } from "@/lib/flash";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { SubmitButton } from "@/components/SubmitButton";
 
 async function openShift(stationId: string, form: FormData) {
   "use server";
@@ -115,7 +116,7 @@ export default async function StationShiftsPage(props: PageProps<"/stations/[id]
           <form action={addAttendant.bind(null, id)} className="flex flex-wrap items-end gap-2 border-t pt-3">
             <label><span className="label">Nom</span><input name="full_name" required className="input" /></label>
             <label><span className="label">Téléphone</span><input name="phone" type="tel" className="input" /></label>
-            <button className="btn-secondary mb-0.5">+ Pistard</button>
+            <SubmitButton className="btn-secondary mb-0.5">+ Pistard</SubmitButton>
           </form>
         )}
       </section>

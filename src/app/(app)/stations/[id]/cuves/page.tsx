@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import { formatLitres } from "@/lib/format";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { addDelivery, addDip } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("fr-SN", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Dakar" });
 
@@ -92,7 +93,7 @@ export default async function CuvesPage(props: PageProps<"/stations/[id]/cuves">
             <label><span className="label">Eau (cm)</span><input name="water_cm" inputMode="decimal" className="input" /></label>
             <label><span className="label">Date et heure (vide = maintenant)</span><input type="datetime-local" name="measured_at" className="input" /></label>
             <label><span className="label">Note</span><input name="note" className="input" /></label>
-            <div className="col-span-2 sm:col-span-3"><button className="btn-primary">Enregistrer le jaugeage</button></div>
+            <div className="col-span-2 sm:col-span-3"><SubmitButton className="btn-primary">Enregistrer le jaugeage</SubmitButton></div>
           </form>
           <p className="text-xs text-slate-500">Avec la hauteur seule, le volume est calculé par la table de barrage de la cuve. Faites le jaugeage au changement de shift, avant l&apos;ouverture du suivant.</p>
         </section>
@@ -158,7 +159,7 @@ export default async function CuvesPage(props: PageProps<"/stations/[id]/cuves">
             <label><span className="label">ou Quantité mesurée (L)</span><input name="measured_l_manual" inputMode="decimal" className="input" /></label>
             <label><span className="label">Date et heure (vide = maintenant)</span><input type="datetime-local" name="delivered_at" className="input" /></label>
             <label><span className="label">Note</span><input name="note" className="input" /></label>
-            <div className="col-span-2 sm:col-span-3"><button className="btn-primary">Enregistrer la livraison</button></div>
+            <div className="col-span-2 sm:col-span-3"><SubmitButton className="btn-primary">Enregistrer la livraison</SubmitButton></div>
           </form>
         )}
         <p className="text-xs text-slate-500">Quantité mesurée = jaugeage après − jaugeage avant, pompes de la cuve arrêtées pendant le dépotage.</p>

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/session";
+import { SubmitButton } from "@/components/SubmitButton";
 
 async function addProduct(form: FormData) {
   "use server";
@@ -49,7 +50,7 @@ export default async function ProduitsPage() {
         <label className="w-40"><span className="label">Nom</span><input name="name" required className="input" placeholder="Pétrole lampant" /></label>
         <label className="w-24"><span className="label">Code</span><input name="code" className="input" /></label>
         <label><span className="label">Couleur</span><input type="color" name="color" defaultValue="#2563eb" className="h-11 w-14 rounded border" /></label>
-        <button className="btn-secondary mb-0.5">+ Produit</button>
+        <SubmitButton className="btn-secondary mb-0.5">+ Produit</SubmitButton>
       </form>
     </section>
   );

@@ -8,6 +8,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import {
   addPayment, closeShift, deletePayment, reopenShift, saveDecision, saveReading, validateShift,
 } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type Summary = {
   attendant_id: string; full_name: string; liters_sold: number; amount_expected: number;
@@ -107,7 +108,7 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
                   <input name="end_index" defaultValue={r.end_index ?? ""} inputMode="decimal" className="input" disabled={!canEdit} /></label>
                 <label><span className="label">Retours cuve (L)</span>
                   <input name="returns_l" defaultValue={String(r.returns_l)} inputMode="decimal" className="input" disabled={!canEdit} /></label>
-                {canEdit && <div className="flex items-end"><button className="btn-secondary w-full">Enregistrer</button></div>}
+                {canEdit && <div className="flex items-end"><SubmitButton className="btn-secondary w-full">Enregistrer</SubmitButton></div>}
               </div>
               {canEdit && (
                 <input name="start_corrected_reason" defaultValue={r.start_corrected_reason ?? ""} className="input text-sm"
@@ -144,7 +145,7 @@ export default async function ShiftPage(props: PageProps<"/shifts/[shiftId]">) {
             <label><span className="label">Référence</span><input name="reference" className="input" placeholder="N° Wave / OM / TPE" /></label>
             <div className="flex flex-col justify-end gap-1">
               <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="is_partial" /> dépôt en cours de shift</label>
-              <button className="btn-secondary">+ Versement</button>
+              <SubmitButton className="btn-secondary">+ Versement</SubmitButton>
             </div>
           </form>
         )}
