@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { FormPending } from "./FormPending";
 import { useFormStatus } from "react-dom";
 
 type Props = {
@@ -20,7 +21,9 @@ export function SubmitButton({
   pendingLabel = "Enregistrement…",
   doneLabel = "Enregistré ✓",
 }: Props) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const outer = useContext(FormPending);
+  const pending = status.pending || outer;
   const wasPending = useRef(false);
   const [done, setDone] = useState(false);
 

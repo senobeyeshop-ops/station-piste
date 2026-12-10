@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useOfflineUser } from "./OfflineUser";
+import { FormPending } from "@/components/FormPending";
 import { enqueue, isNetworkError, type PendingOp } from "@/lib/offline/queue";
 
 type Props = {
@@ -54,7 +55,9 @@ export function OfflineForm({ action, kind, shiftId, readingId, label, className
 
   return (
     <form onSubmit={onSubmit} className={className}>
-      <fieldset disabled={pending} className="contents">{children}</fieldset>
+      <FormPending.Provider value={pending}>
+        <fieldset disabled={pending} className="contents">{children}</fieldset>
+      </FormPending.Provider>
       {queued && (
         <p className="text-xs font-medium text-amber-700 sm:col-span-full">
           Pas de réseau : saisie gardée sur l&apos;appareil, envoi automatique au retour de la connexion.
