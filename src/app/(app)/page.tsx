@@ -24,8 +24,12 @@ export default async function DashboardPage(props: PageProps<"/">) {
   const sp = await props.searchParams;
   const { supabase, now, isOwner, company } = await requireSession();
   const today = todayDakar(now);
-  const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
   const stationId = typeof sp.station === "string" && sp.station ? sp.station : null;
+  // Journée en cours = celle du shift ouvert (le shift de nuit appartient à la veille), sinon aujourd'hui.
+  const { data: current } = await (stationId ? supabase.from("shifts").select("business_date").eq("station_id", stationId) : supabase.from("shifts").select("business_date"))
+    .eq("company_id", company.id).eq("status", "open").order("business_date", { ascending: false }).limit(1);
+  const businessDay = current?.[0]?.business_date ?? today;
+  const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : businessDay;
   const from = shiftDate(date, -(DAYS - 1));
   const from30 = shiftDate(date, -29);
   const since7 = new Date(now - 7 * 864e5).toISOString();
@@ -37,7 +41,7 @@ export default async function DashboardPage(props: PageProps<"/">) {
     supabase.from("stations").select("id, name, tank_variance_alert").eq("company_id", company.id).eq("is_active", true).order("name"),
     supabase.from("products").select("id, name, color").eq("company_id", company.id),
     scope(supabase.from("daily_sales").select("station_id, business_date, product_id, liters, amount").gte("business_date", from).lte("business_date", date)),
-    scope(supabase.from("attendant_variances").select("attendant_id, full_name, station_id, variance, charged_amount, business_date").gte("business_date", from30).lte("business_date", date)),
+    scope(supabase.from("attendant_variances").select("attendant_id, full_name, station_id, variance, charged_amount, business_date").neq("shift_status", "open").gte("business_date", from30).lte("business_date", date)),
     scope(supabase.from("tank_status").select("*")),
     scope(supabase.from("tank_dip_variances").select("dip_id, station_id, tank_id, measured_at, variance_l, variance_pct").gte("measured_at", since7)),
     scope(supabase.from("shifts").select("id, station_id, business_date, shift_slots(name)").eq("status", "closed")),
@@ -113,7 +117,7 @@ export default async function DashboardPage(props: PageProps<"/">) {
       </form>
 
       <h1 className="text-xl font-bold">
-        Tableau de bord · {stationId ? stationName(stationId) : "toutes les stations"} · {date === today ? "aujourd'hui" : date}
+        Tableau de bord · {stationId ? stationName(stationId) : "toutes les stations"} · {date === today ? "aujourd'hui" : date === businessDay ? `journée du ${date} (en cours)` : date}
       </h1>
 
       {/* Chiffres du jour */}
@@ -213,7 +217,7 @@ export default async function DashboardPage(props: PageProps<"/">) {
             <tbody>
               {byAttendant.map((a) => (
                 <tr key={a.attendant_id} className="border-t">
-                  <td className="py-1">{a.full_name}</td>
+                  <td className="py-1">{a.full_name}{!stationId && stationList.length > 1 && <span className="text-slate-500"> · {stationName(a.station_id)}</span>}</td>
                   <td className="text-right tabular-nums">{a.shifts}</td>
                   <td className="text-right tabular-nums text-red-700">{a.shortage ? formatFcfa(a.shortage) : "—"}</td>
                   <td className="text-right tabular-nums">{a.surplus ? formatFcfa(a.surplus) : "—"}</td>

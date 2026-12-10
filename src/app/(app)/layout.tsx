@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
 import { ROLE_LABELS } from "@/lib/format";
 import { signOut } from "@/app/connexion/actions";
-import { switchCompany } from "./actions";
+import { CompanySwitcher } from "@/components/CompanySwitcher";
 import { SyncBar } from "@/components/offline/SyncBar";
 import { OfflineUser } from "@/components/offline/OfflineUser";
 
@@ -14,12 +14,7 @@ async function Header() {
       <div className="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between gap-2">
         <div>
           {companies.length > 1 ? (
-            <form action={switchCompany} className="flex items-center gap-1">
-              <select name="company_id" defaultValue={company.id} className="rounded bg-blue-700 px-1 py-0.5 font-bold text-white">
-                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <button className="text-xs underline">Changer</button>
-            </form>
+            <CompanySwitcher companies={companies} current={company.id} />
           ) : (
             <Link href="/" className="font-bold">{company.name}</Link>
           )}

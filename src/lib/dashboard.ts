@@ -38,9 +38,9 @@ export type VarianceRow = { attendant_id: string; full_name: string; station_id:
 
 /** Cumul des écarts par pistard : manquants, excédents, imputé ; les plus gros manquants d'abord. */
 export function varianceByAttendant(rows: VarianceRow[]) {
-  const map = new Map<string, { attendant_id: string; full_name: string; shortage: number; surplus: number; charged: number; shifts: number }>();
+  const map = new Map<string, { attendant_id: string; full_name: string; station_id: string; shortage: number; surplus: number; charged: number; shifts: number }>();
   for (const r of rows) {
-    const t = map.get(r.attendant_id) ?? { attendant_id: r.attendant_id, full_name: r.full_name, shortage: 0, surplus: 0, charged: 0, shifts: 0 };
+    const t = map.get(r.attendant_id) ?? { attendant_id: r.attendant_id, full_name: r.full_name, station_id: r.station_id, shortage: 0, surplus: 0, charged: 0, shifts: 0 };
     const v = Number(r.variance);
     if (v < 0) t.shortage += -v;
     else t.surplus += v;

@@ -35,8 +35,10 @@ export async function requireSession() {
 
   if (!memberships || memberships.length === 0) redirect("/demarrage");
 
+  // Par défaut : l'entreprise où l'on a le rôle le plus élevé, puis par nom.
+  const rank = (id: string) => Math.min(...memberships.filter((m) => m.company_id === id).map((m) => ROLE_RANK.indexOf(m.role)));
   const companies = [...new Map(memberships.map((m) => [m.company_id, m.companies!])).values()]
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, "fr"));
   const wanted = (await cookies()).get(COMPANY_COOKIE)?.value;
   const company = companies.find((c) => c.id === wanted) ?? companies[0];
   const mine = memberships.filter((m) => m.company_id === company.id);

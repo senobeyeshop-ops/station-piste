@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useOfflineUser } from "./OfflineUser";
+import { useQueue } from "./useOnline";
 import { FormPending } from "@/components/FormPending";
 import { enqueue, isNetworkError, type PendingOp } from "@/lib/offline/queue";
 
@@ -21,7 +22,9 @@ type Props = {
  */
 export function OfflineForm({ action, kind, shiftId, readingId, label, className, children }: Props) {
   const [pending, start] = useTransition();
-  const [queued, setQueued] = useState(false);
+  const [queuedKey, setQueuedKey] = useState<string | null>(null);
+  const queue = useQueue();
+  const queued = queuedKey !== null && queue.some((o) => o.key === queuedKey);
   const userId = useOfflineUser();
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -31,16 +34,17 @@ export function OfflineForm({ action, kind, shiftId, readingId, label, className
     if (kind === "payment") data.set("id", crypto.randomUUID());
 
     const keep = () => {
+      const key = crypto.randomUUID();
       enqueue({
-        key: crypto.randomUUID(), kind, shiftId, readingId, userId, createdAt: Date.now(),
+        key, kind, shiftId, readingId, userId, createdAt: Date.now(),
         label: kind === "payment" ? `${label} de ${data.get("amount")} FCFA` : label,
         fields: Object.fromEntries([...data.entries()].map(([k, v]) => [k, String(v)])),
       });
-      setQueued(true);
+      setQueuedKey(key);
       if (kind === "payment") form.reset();
     };
 
-    setQueued(false);
+    setQueuedKey(null);
     if (!navigator.onLine) return keep();
     start(async () => {
       try {

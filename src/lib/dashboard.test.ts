@@ -39,7 +39,7 @@ describe("varianceByAttendant", () => {
       { attendant_id: "m", full_name: "Moussa", station_id: "s1", variance: "-3000", charged_amount: "3000" },
       { attendant_id: "m", full_name: "Moussa", station_id: "s1", variance: -1000, charged_amount: 0 },
     ]);
-    expect(r[0]).toEqual({ attendant_id: "m", full_name: "Moussa", shortage: 4000, surplus: 0, charged: 3000, shifts: 2 });
+    expect(r[0]).toEqual({ attendant_id: "m", full_name: "Moussa", station_id: "s1", shortage: 4000, surplus: 0, charged: 3000, shifts: 2 });
     expect(r[1].surplus).toBe(500);
   });
 });
