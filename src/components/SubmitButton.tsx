@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 type Props = {
@@ -21,31 +21,38 @@ export function SubmitButton({
   doneLabel = "Enregistré ✓",
 }: Props) {
   const { pending } = useFormStatus();
-  const [prevPending, setPrevPending] = useState(pending);
-  const [doneRun, setDoneRun] = useState(0); // 0 = rien à afficher
+  const wasPending = useRef(false);
+  const [done, setDone] = useState(false);
 
-  // Passage « en cours » → « terminé » : on affiche la confirmation.
-  if (prevPending !== pending) {
-    setPrevPending(pending);
-    setDoneRun((n) => (pending ? 0 : Math.abs(n) + 1));
-  }
-
+  // Fin d'envoi (en cours → terminé) : on affiche la confirmation.
   useEffect(() => {
-    if (doneRun === 0) return;
-    const t = setTimeout(() => setDoneRun(0), 2000);
+    if (pending) {
+      wasPending.current = true;
+      return;
+    }
+    if (!wasPending.current) return;
+    wasPending.current = false;
+    const t = setTimeout(() => setDone(true), 0);
     return () => clearTimeout(t);
-  }, [doneRun]);
+  }, [pending]);
 
-  const done = doneRun !== 0;
+  // La confirmation disparaît après 2 s (relancé si la page est réaffichée).
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(false), 2000);
+    return () => clearTimeout(t);
+  }, [done]);
+
+  const showDone = done && !pending;
 
   return (
     <button
       type="submit"
       disabled={pending}
       aria-live="polite"
-      className={`${className} disabled:opacity-60 ${done ? "!bg-green-600 !text-white !border-green-600" : ""}`}
+      className={`${className} disabled:opacity-60 ${showDone ? "!bg-green-600 !text-white !border-green-600" : ""}`}
     >
-      {pending ? pendingLabel : done ? doneLabel : children}
+      {pending ? pendingLabel : showDone ? doneLabel : children}
     </button>
   );
 }
